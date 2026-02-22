@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Agent-Era Skills Playbook — Circle Forward</title>
+<meta name="description" content="5 skills that define the new builder — and how to implement them. The definitive guide for the agent era. By Circle Forward.">
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&display=swap" rel="stylesheet">
+
+<!-- Preload hero image -->
+<link rel="preload" as="image" href="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1600&q=75&auto=format&fit=crop" fetchpriority="high">
+
+<!-- Three.js -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --ink: #0a0a0a;
+  --paper: #f0ece4;
+  --paper-warm: #e8e2d6;
+  --accent: #c4401a;
+  --accent-dark: #9a3215;
+  --muted: #8a8478;
+  --divider: #d0c9bc;
+  --serif: 'Instrument Serif', Georgia, serif;
+  --body: 'Newsreader', Georgia, serif;
+  --mono: 'Geist Mono', 'SF Mono', monospace;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  background: var(--ink);
+}
+
+body {
+  font-family: var(--body);
+  color: var(--ink);
+  background: var(--paper);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* ========================================
+   LOADING SCREEN
+   ======================================== */
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 10000;
+  background: var(--ink);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+              visibility 0.8s;
+}
+#loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+#loader .loader-logo {
+  width: 180px;
+  opacity: 0;
+  animation: loaderFadeIn 0.8s 0.2s forwards;
+  filter: brightness(0) invert(1);
+}
+#loader .loader-text {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-top: 2rem;
+  opacity: 0;
+  animation: loaderFadeIn 0.8s 0.5s forwards;
+}
+#loader .loader-bar {
+  width: 120px;
+  height: 1px;
+  background: rgba(240, 236, 228, 0.12);
+  margin-top: 1.5rem;
+  position: relative;
+  overflow: hidden;
+  opacity: 0;
+  animation: loaderFadeIn 0.8s 0.7s forwards;
+}
+#loader .loader-bar::after {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 0%;
+  background: var(--accent);
+  animation: loaderProgress 2s 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes loaderFadeIn { to { opacity: 1; } }
+@keyframes loaderProgress { to { width: 100%; } }
+
+/* ========================================
+   THREE.JS CANVAS
+   ======================================== */
+#three-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ========================================
+   NAVIGATION
+   ======================================== */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  padding: 1.5rem 3rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  mix-blend-mode: difference;
+  transition: opacity 0.6s;
+}
+nav .nav-logo-img {
+  height: 22px;
+  filter: brightness(0) invert(1);
+  opacity: 0.9;
+}
+nav .nav-cta {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--paper);
+  padding: 0.6rem 1.6rem;
+  text-decoration: none;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  transition: background 0.3s, color 0.3s, transform 0.3s;
+  mix-blend-mode: normal;
+}
+nav .nav-cta:hover {
+  background: var(--accent);
+  color: var(--paper);
+  transform: translateY(-1px);
+}
+
+/* ========================================
+   HERO SECTION
+   ======================================== */
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 3rem 6rem;
+  z-index: 1;
+  overflow: hidden;
+}
+.hero-bg {
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  z-index: -1;
+}
+.hero-content {
+  position: relative;
+  max-width: 1400px;
+  width: 100%;
+}
+.hero-label {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  opacity: 0;
+  transform: translateY(20px);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.hero-label img {
+  height: 16px;
+  filter: brightness(0) invert(1);
+  opacity: 0.6;
+}
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(3.5rem, 10vw, 9rem);
+  font-weight: 400;
+  line-height: 0.92;
+  color: var(--paper);
+  letter-spacing: -0.03em;
+  opacity: 0;
+  transform: translateY(40px);
+}
+.hero h1 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.hero-subtitle {
+  font-family: var(--body);
+  font-size: clamp(1rem, 1.8vw, 1.35rem);
+  font-weight: 300;
+  color: var(--muted);
+  max-width: 520px;
+  line-height: 1.6;
+  margin-top: 2.5rem;
+  opacity: 0;
+  transform: translateY(20px);
+}
+.hero-scroll-indicator {
+  position: absolute;
+  bottom: 3rem;
+  right: 3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.8rem;
+  opacity: 0;
+}
+.hero-scroll-indicator span {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  color: var(--muted);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  writing-mode: vertical-rl;
+}
+.hero-scroll-indicator .scroll-line {
+  width: 1px;
+  height: 40px;
+  background: var(--muted);
+  transform-origin: top;
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+@keyframes scrollPulse {
+  0%, 100% { transform: scaleY(1); opacity: 0.5; }
+  50% { transform: scaleY(0.4); opacity: 1; }
+}
+
+/* ========================================
+   IMAGE INTERLUDE SECTIONS
+   ======================================== */
+.image-interlude {
+  position: relative;
+  z-index: 2;
+  height: 65vh;
+  min-height: 400px;
+  overflow: hidden;
+}
+.image-interlude img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(0.2);
+  transition: transform 8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.image-interlude.active img {
+  transform: scale(1.04);
+}
+.image-interlude-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(10, 10, 10, 0.15) 0%,
+    rgba(10, 10, 10, 0.0) 30%,
+    rgba(10, 10, 10, 0.0) 70%,
+    rgba(10, 10, 10, 0.2) 100%
+  );
+  pointer-events: none;
+}
+.image-interlude-caption {
+  position: absolute;
+  bottom: 2.5rem;
+  left: 3rem;
+  right: 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  pointer-events: none;
+}
+.image-interlude-caption span {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  font-weight: 500;
+  color: rgba(240, 236, 228, 0.7);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+/* Parallax effect on images */
+.image-interlude img {
+  will-change: transform;
+}
+
+/* Split image row */
+.image-split {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: var(--ink);
+}
+.image-split-cell {
+  height: 50vh;
+  min-height: 320px;
+  overflow: hidden;
+  position: relative;
+}
+.image-split-cell img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  filter: grayscale(0.15);
+  transition: transform 6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.image-split-cell.active img {
+  transform: scale(1.04);
+}
+.image-split-label {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  font-family: var(--mono);
+  font-size: 0.5rem;
+  font-weight: 500;
+  color: rgba(240, 236, 228, 0.6);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  z-index: 1;
+}
+.image-split-cell::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 60%, rgba(10,10,10,0.3) 100%);
+  pointer-events: none;
+}
+
+/* ========================================
+   MANIFESTO SECTION
+   ======================================== */
+.manifesto {
+  position: relative;
+  z-index: 2;
+  padding: 12rem 3rem;
+  background: var(--paper);
+}
+.manifesto-inner {
+  max-width: 900px;
+  margin: 0 auto;
+}
+.section-number {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  margin-bottom: 3rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.section-number::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--divider);
+  max-width: 120px;
+}
+.manifesto h2 {
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-bottom: 3rem;
+}
+.manifesto-text {
+  font-family: var(--body);
+  font-size: 1.15rem;
+  font-weight: 300;
+  line-height: 1.85;
+  color: #3a3832;
+  max-width: 640px;
+}
+.manifesto-text strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ========================================
+   SHIFT COMPARISON
+   ======================================== */
+.shift-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  margin: 5rem 0;
+  border: 1px solid var(--divider);
+}
+.shift-col {
+  padding: 3rem;
+}
+.shift-col:first-child {
+  border-right: 1px solid var(--divider);
+  background: rgba(0,0,0,0.02);
+}
+.shift-col h3 {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+  color: var(--muted);
+}
+.shift-col.obsolete h3 { color: var(--muted); }
+.shift-col.priceless h3 { color: var(--accent); }
+.shift-item {
+  font-family: var(--body);
+  font-size: 0.95rem;
+  line-height: 1.6;
+  padding: 0.6rem 0;
+  color: #5a5750;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.8rem;
+  opacity: 0;
+  transform: translateX(-10px);
+}
+.shift-col.priceless .shift-item {
+  color: var(--ink);
+  font-weight: 400;
+  transform: translateX(10px);
+}
+.shift-marker {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  color: var(--muted);
+  margin-top: 0.35rem;
+  flex-shrink: 0;
+}
+.shift-col.priceless .shift-marker {
+  color: var(--accent);
+}
+
+/* ========================================
+   SKILLS SECTIONS
+   ======================================== */
+.skill-section {
+  position: relative;
+  z-index: 2;
+  padding: 10rem 3rem;
+  border-top: 1px solid var(--divider);
+}
+.skill-section:nth-child(even) {
+  background: var(--paper-warm);
+}
+.skill-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 6rem;
+  align-items: start;
+}
+.skill-meta {
+  position: sticky;
+  top: 8rem;
+}
+.skill-number {
+  font-family: var(--serif);
+  font-size: clamp(5rem, 8vw, 8rem);
+  font-weight: 400;
+  color: var(--accent);
+  line-height: 1;
+  letter-spacing: -0.04em;
+  opacity: 0.25;
+}
+.skill-title {
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 3.2rem);
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--ink);
+  letter-spacing: -0.02em;
+  margin-top: 0.5rem;
+}
+.skill-tagline {
+  font-family: var(--body);
+  font-style: italic;
+  font-size: 1rem;
+  font-weight: 300;
+  color: var(--muted);
+  margin-top: 1rem;
+  line-height: 1.5;
+}
+
+/* Skill image in sidebar */
+.skill-image {
+  margin-top: 2rem;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  position: relative;
+}
+.skill-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: grayscale(0.3) contrast(1.05);
+  transition: transform 4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.skill-image:hover img {
+  transform: scale(1.06);
+}
+
+.skill-body p {
+  font-family: var(--body);
+  font-size: 1.1rem;
+  font-weight: 300;
+  line-height: 1.85;
+  color: #3a3832;
+  margin-bottom: 2rem;
+}
+.skill-body p strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Comparison Table */
+.comparison-table {
+  margin: 3rem 0;
+  border: 1px solid var(--divider);
+}
+.comparison-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--divider);
+}
+.comparison-row:last-child { border-bottom: none; }
+.comparison-cell {
+  padding: 1.5rem 2rem;
+  font-family: var(--body);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+.comparison-cell:first-child {
+  border-right: 1px solid var(--divider);
+  color: var(--muted);
+  background: rgba(0,0,0,0.015);
+}
+.comparison-cell:last-child {
+  color: var(--ink);
+}
+.comparison-header {
+  background: var(--ink) !important;
+}
+.comparison-header .comparison-cell {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--paper) !important;
+  padding: 1rem 2rem;
+}
+
+/* Protocol List */
+.protocol-list {
+  list-style: none;
+  margin: 2.5rem 0;
+  counter-reset: protocol;
+}
+.protocol-list li {
+  counter-increment: protocol;
+  font-family: var(--body);
+  font-size: 1rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: #3a3832;
+  padding: 1.2rem 0 1.2rem 3.5rem;
+  border-bottom: 1px solid var(--divider);
+  position: relative;
+  opacity: 0;
+  transform: translateY(15px);
+}
+.protocol-list li::before {
+  content: counter(protocol, decimal-leading-zero);
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.1em;
+  position: absolute;
+  left: 0;
+  top: 1.4rem;
+}
+
+/* Callout Box */
+.callout {
+  border-left: 2px solid var(--accent);
+  padding: 2rem 2.5rem;
+  margin: 3rem 0;
+  background: rgba(196, 64, 26, 0.03);
+}
+.callout p {
+  font-family: var(--body);
+  font-size: 1.05rem;
+  font-weight: 400;
+  font-style: italic;
+  line-height: 1.7;
+  color: var(--ink);
+  margin-bottom: 0 !important;
+}
+
+/* ========================================
+   ORCHESTRATION PATTERNS
+   ======================================== */
+.patterns-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 3rem 0;
+  border: 1px solid var(--divider);
+}
+.pattern-card {
+  padding: 2.5rem;
+  border-right: 1px solid var(--divider);
+  position: relative;
+  opacity: 0;
+  transform: translateY(20px);
+}
+.pattern-card:last-child { border-right: none; }
+.pattern-number {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.2em;
+  margin-bottom: 1.5rem;
+}
+.pattern-card h4 {
+  font-family: var(--serif);
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: var(--ink);
+  margin-bottom: 1rem;
+  line-height: 1.2;
+}
+.pattern-card p {
+  font-family: var(--body);
+  font-size: 0.9rem;
+  font-weight: 300;
+  line-height: 1.7;
+  color: #5a5750;
+  margin-bottom: 0 !important;
+}
+
+/* ========================================
+   JUDGMENT MATRIX
+   ======================================== */
+.judgment-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin: 3rem 0;
+  border: 1px solid var(--divider);
+}
+.judgment-cell {
+  padding: 2.5rem;
+  border-right: 1px solid var(--divider);
+}
+.judgment-cell:last-child { border-right: none; }
+.judgment-cell h4 {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.judgment-cell:nth-child(1) h4 { color: var(--accent); }
+.judgment-cell:nth-child(2) h4 { color: var(--ink); }
+.judgment-cell:nth-child(3) h4 { color: var(--muted); }
+.judgment-cell ul {
+  list-style: none;
+}
+.judgment-cell li {
+  font-family: var(--body);
+  font-size: 0.88rem;
+  font-weight: 300;
+  line-height: 1.6;
+  color: #5a5750;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(0,0,0,0.04);
+}
+.judgment-cell li:last-child { border-bottom: none; }
+
+/* ========================================
+   CTA / PURCHASE SECTION
+   ======================================== */
+.cta-section {
+  position: relative;
+  z-index: 2;
+  background: var(--ink);
+  padding: 12rem 3rem;
+  overflow: hidden;
+}
+.cta-bg-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--serif);
+  font-size: clamp(10rem, 25vw, 22rem);
+  font-weight: 400;
+  color: rgba(240, 236, 228, 0.03);
+  white-space: nowrap;
+  pointer-events: none;
+  letter-spacing: -0.04em;
+}
+.cta-inner {
+  max-width: 800px;
+  margin: 0 auto;
+  text-align: center;
+  position: relative;
+}
+.cta-label {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  font-weight: 500;
+  color: var(--accent);
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  margin-bottom: 3rem;
+}
+.cta-section h2 {
+  font-family: var(--serif);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 400;
+  color: var(--paper);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  margin-bottom: 2rem;
+}
+.cta-section h2 em {
+  font-style: italic;
+  color: var(--accent);
+}
+.cta-description {
+  font-family: var(--body);
+  font-size: 1.15rem;
+  font-weight: 300;
+  color: var(--muted);
+  line-height: 1.75;
+  max-width: 540px;
+  margin: 0 auto 4rem;
+}
+
+/* Purchase Card */
+.purchase-card {
+  background: rgba(240, 236, 228, 0.04);
+  border: 1px solid rgba(240, 236, 228, 0.08);
+  padding: 3.5rem;
+  max-width: 480px;
+  margin: 0 auto;
+  position: relative;
+}
+.purchase-card::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 2rem;
+  right: 2rem;
+  height: 1px;
+  background: var(--accent);
+}
+.purchase-includes {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  margin-bottom: 2rem;
+}
+.purchase-items {
+  list-style: none;
+  margin-bottom: 2.5rem;
+}
+.purchase-items li {
+  font-family: var(--body);
+  font-size: 0.95rem;
+  font-weight: 300;
+  color: var(--paper);
+  line-height: 1.5;
+  padding: 0.7rem 0;
+  border-bottom: 1px solid rgba(240, 236, 228, 0.06);
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.purchase-items li::before {
+  content: '';
+  width: 4px;
+  height: 4px;
+  background: var(--accent);
+  flex-shrink: 0;
+}
+.purchase-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+.price-amount {
+  font-family: var(--serif);
+  font-size: 3rem;
+  font-weight: 400;
+  color: var(--paper);
+  letter-spacing: -0.02em;
+}
+.price-note {
+  font-family: var(--mono);
+  font-size: 0.55rem;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.purchase-btn {
+  display: block;
+  width: 100%;
+  padding: 1.2rem;
+  background: var(--accent);
+  color: var(--paper);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: none;
+  cursor: pointer;
+  transition: background 0.3s, transform 0.3s;
+  text-align: center;
+  text-decoration: none;
+}
+.purchase-btn:hover {
+  background: var(--accent-dark);
+  transform: translateY(-2px);
+}
+.purchase-guarantee {
+  font-family: var(--body);
+  font-size: 0.8rem;
+  font-weight: 300;
+  font-style: italic;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 1.5rem;
+}
+
+/* ========================================
+   CIRCLE FORWARD ATTRIBUTION BANNER
+   ======================================== */
+.cf-banner {
+  position: relative;
+  z-index: 2;
+  background: var(--paper);
+  padding: 5rem 3rem;
+  text-align: center;
+  border-bottom: 1px solid var(--divider);
+}
+.cf-banner-inner {
+  max-width: 600px;
+  margin: 0 auto;
+}
+.cf-banner img {
+  height: 36px;
+  margin-bottom: 1.5rem;
+}
+.cf-banner p {
+  font-family: var(--body);
+  font-size: 0.95rem;
+  font-weight: 300;
+  color: var(--muted);
+  line-height: 1.7;
+}
+.cf-banner p strong {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* ========================================
+   SKILLS OVERVIEW STRIP
+   ======================================== */
+.skills-strip {
+  position: relative;
+  z-index: 2;
+  background: var(--ink);
+  padding: 6rem 3rem;
+  overflow: hidden;
+}
+.skills-strip-inner {
+  display: flex;
+  justify-content: center;
+  gap: 0;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.strip-item {
+  flex: 1;
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  border-right: 1px solid rgba(240, 236, 228, 0.06);
+  position: relative;
+  opacity: 0;
+  transform: translateY(20px);
+}
+.strip-item:last-child { border-right: none; }
+.strip-num {
+  font-family: var(--serif);
+  font-size: 2.5rem;
+  color: var(--accent);
+  opacity: 0.4;
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+.strip-name {
+  font-family: var(--serif);
+  font-size: 1.15rem;
+  color: var(--paper);
+  line-height: 1.2;
+}
+.strip-desc {
+  font-family: var(--body);
+  font-size: 0.78rem;
+  font-weight: 300;
+  color: var(--muted);
+  margin-top: 0.6rem;
+  line-height: 1.5;
+}
+
+/* ========================================
+   QUOTE SECTION
+   ======================================== */
+.big-quote {
+  position: relative;
+  z-index: 2;
+  padding: 10rem 3rem;
+  background: var(--paper);
+  text-align: center;
+}
+.big-quote blockquote {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.8rem, 4vw, 3.2rem);
+  font-weight: 400;
+  color: var(--ink);
+  line-height: 1.3;
+  max-width: 900px;
+  margin: 0 auto;
+  letter-spacing: -0.01em;
+}
+.big-quote .quote-dash {
+  display: block;
+  width: 40px;
+  height: 2px;
+  background: var(--accent);
+  margin: 2rem auto 0;
+}
+
+/* ========================================
+   FOOTER
+   ======================================== */
+footer {
+  position: relative;
+  z-index: 2;
+  background: var(--ink);
+  border-top: 1px solid rgba(240, 236, 228, 0.06);
+  padding: 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+footer .footer-logo {
+  height: 18px;
+  filter: brightness(0) invert(1);
+  opacity: 0.5;
+}
+footer p {
+  font-family: var(--mono);
+  font-size: 0.6rem;
+  color: var(--muted);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* ========================================
+   SCROLL REVEAL ANIMATIONS
+   ======================================== */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-30px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-left.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+.reveal-right {
+  opacity: 0;
+  transform: translateX(30px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.reveal-right.visible {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.delay-1 { transition-delay: 0.1s; }
+.delay-2 { transition-delay: 0.2s; }
+.delay-3 { transition-delay: 0.3s; }
+.delay-4 { transition-delay: 0.4s; }
+.delay-5 { transition-delay: 0.5s; }
+
+/* ========================================
+   INTERACTIVITY — HOVER & CLICK STATES
+   ======================================== */
+
+/* --- Comparison table rows --- */
+.comparison-row:not(.comparison-header) {
+  cursor: pointer;
+  transition: background 0.35s ease, border-color 0.35s ease;
+  position: relative;
+}
+.comparison-row:not(.comparison-header):hover {
+  background: rgba(196, 64, 26, 0.03);
+}
+.comparison-row:not(.comparison-header):hover .comparison-cell:last-child {
+  color: var(--accent-dark);
+}
+.comparison-row.row-active {
+  background: rgba(196, 64, 26, 0.06) !important;
+}
+.comparison-row.row-active .comparison-cell:first-child {
+  color: var(--divider);
+  text-decoration: line-through;
+  text-decoration-color: var(--divider);
+}
+.comparison-row.row-active .comparison-cell:last-child {
+  color: var(--accent) !important;
+  font-weight: 500;
+}
+
+/* --- Shift items --- */
+.shift-item {
+  cursor: pointer;
+  transition: background 0.3s ease, padding-left 0.3s ease, color 0.3s ease;
+  padding-left: 0;
+  border-radius: 2px;
+}
+.shift-col.obsolete .shift-item:hover {
+  text-decoration: line-through;
+  text-decoration-color: var(--divider);
+  color: var(--divider) !important;
+}
+.shift-col.priceless .shift-item:hover {
+  padding-left: 0.5rem;
+}
+.shift-col.priceless .shift-item:hover .shift-marker {
+  color: var(--accent);
+  transform: scale(1.3);
+  transition: transform 0.3s ease;
+}
+.shift-item.item-struck {
+  text-decoration: line-through !important;
+  text-decoration-color: var(--divider) !important;
+  color: var(--divider) !important;
+}
+.shift-item.item-struck .shift-marker {
+  color: var(--divider) !important;
+}
+.shift-col.priceless .shift-item.item-highlighted {
+  background: rgba(196, 64, 26, 0.06);
+  padding-left: 0.8rem;
+  padding-right: 0.4rem;
+}
+.shift-col.priceless .shift-item.item-highlighted .shift-marker {
+  color: var(--accent);
+}
+
+/* --- Protocol list items --- */
+.protocol-list li {
+  cursor: pointer;
+  transition: background 0.3s ease, padding-left 0.3s ease, border-left-color 0.3s ease;
+  border-left: 2px solid transparent;
+}
+.protocol-list li:hover {
+  background: rgba(196, 64, 26, 0.025);
+  border-left-color: var(--accent);
+  padding-left: 4rem;
+}
+.protocol-list li.step-done {
+  background: rgba(196, 64, 26, 0.05);
+  border-left-color: var(--accent);
+  padding-left: 4rem;
+}
+.protocol-list li.step-done::after {
+  content: '\2713';
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--accent);
+  opacity: 0;
+  animation: checkPop 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes checkPop {
+  0% { opacity: 0; transform: translateY(-50%) scale(0.5); }
+  50% { transform: translateY(-50%) scale(1.2); }
+  100% { opacity: 1; transform: translateY(-50%) scale(1); }
+}
+
+/* --- Pattern cards --- */
+.pattern-card {
+  cursor: pointer;
+  transition: background 0.35s ease, transform 0.35s ease, box-shadow 0.35s ease;
+}
+.pattern-card:hover {
+  background: rgba(196, 64, 26, 0.025);
+}
+.pattern-card:hover .pattern-number {
+  color: var(--accent);
+}
+.pattern-card.pattern-selected {
+  background: rgba(196, 64, 26, 0.06);
+  box-shadow: inset 0 2px 0 0 var(--accent);
+}
+.pattern-card.pattern-selected .pattern-number {
+  color: var(--accent);
+}
+.pattern-card.pattern-selected h4 {
+  color: var(--accent-dark);
+}
+
+/* --- Judgment cells --- */
+.judgment-cell {
+  cursor: pointer;
+  transition: background 0.35s ease, transform 0.35s ease;
+}
+.judgment-cell:hover {
+  background: rgba(196, 64, 26, 0.025);
+}
+.judgment-cell.judgment-active {
+  background: rgba(196, 64, 26, 0.06);
+  box-shadow: inset 0 2px 0 0 var(--accent);
+}
+.judgment-cell.judgment-active h4 {
+  color: var(--accent) !important;
+}
+.judgment-cell.judgment-active li {
+  color: var(--ink);
+  font-weight: 400;
+}
+
+/* --- Skills strip items --- */
+.strip-item {
+  cursor: pointer;
+  transition: background 0.35s ease, transform 0.35s ease;
+}
+.strip-item:hover {
+  background: rgba(240, 236, 228, 0.04);
+}
+.strip-item:hover .strip-num {
+  opacity: 0.8;
+  transition: opacity 0.35s ease;
+}
+.strip-item:hover .strip-name {
+  color: var(--accent);
+  transition: color 0.35s ease;
+}
+
+/* --- Callout hover --- */
+.callout {
+  transition: border-left-color 0.4s ease, background 0.4s ease, transform 0.4s ease;
+  cursor: default;
+}
+.callout:hover {
+  border-left-color: var(--accent);
+  background: rgba(196, 64, 26, 0.05);
+  transform: translateX(4px);
+}
+
+/* --- Purchase button pulse --- */
+.purchase-btn {
+  position: relative;
+  overflow: hidden;
+}
+.purchase-btn::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  background: rgba(240, 236, 228, 0.15);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.6s ease, height 0.6s ease;
+}
+.purchase-btn:active::after {
+  width: 300%;
+  height: 300%;
+}
+
+/* --- Click ripple effect --- */
+.click-ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--accent);
+  opacity: 0.12;
+  pointer-events: none;
+  transform: scale(0);
+  animation: rippleOut 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes rippleOut {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* --- General hover underline for strong text in skill bodies --- */
+.skill-body p strong {
+  transition: color 0.3s ease;
+  cursor: default;
+  position: relative;
+}
+.skill-body p strong::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  width: 0;
+  height: 1px;
+  background: var(--accent);
+  transition: width 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.skill-body p strong:hover::after {
+  width: 100%;
+}
+.skill-body p strong:hover {
+  color: var(--accent-dark);
+}
+
+/* ========================================
+   RESPONSIVE
+   ======================================== */
+@media (max-width: 900px) {
+  .skill-inner {
+    grid-template-columns: 1fr;
+    gap: 3rem;
+  }
+  .skill-meta { position: static; }
+  .patterns-grid,
+  .judgment-grid { grid-template-columns: 1fr; }
+  .pattern-card {
+    border-right: none;
+    border-bottom: 1px solid var(--divider);
+  }
+  .pattern-card:last-child { border-bottom: none; }
+  .judgment-cell {
+    border-right: none;
+    border-bottom: 1px solid var(--divider);
+  }
+  .judgment-cell:last-child { border-bottom: none; }
+  .shift-grid { grid-template-columns: 1fr; }
+  .shift-col:first-child {
+    border-right: none;
+    border-bottom: 1px solid var(--divider);
+  }
+  .hero { padding: 0 1.5rem 4rem; }
+  nav { padding: 1.5rem; }
+  .manifesto,
+  .skill-section { padding: 6rem 1.5rem; }
+  .cta-section { padding: 8rem 1.5rem; }
+  .skills-strip-inner { flex-direction: column; }
+  .strip-item {
+    border-right: none;
+    border-bottom: 1px solid rgba(240, 236, 228, 0.06);
+  }
+  .strip-item:last-child { border-bottom: none; }
+  .comparison-row { grid-template-columns: 1fr; }
+  .comparison-cell:first-child {
+    border-right: none;
+    border-bottom: 1px solid var(--divider);
+  }
+  .image-split { grid-template-columns: 1fr; }
+  .image-interlude { height: 45vh; }
+  .image-split-cell { height: 40vh; }
+  .image-interlude-caption { left: 1.5rem; right: 1.5rem; bottom: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- LOADER -->
+<div id="loader">
+  <img src="circle-forward-logo.webp" alt="Circle Forward" class="loader-logo">
+  <div class="loader-text">Loading Playbook</div>
+  <div class="loader-bar"></div>
+</div>
+
+<!-- THREE.JS Canvas -->
+<canvas id="three-canvas"></canvas>
+
+<!-- NAV -->
+<nav>
+  <img src="circle-forward-logo.webp" alt="Circle Forward" class="nav-logo-img">
+  <a href="#purchase" class="nav-cta">Get the Playbook</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <div class="hero-label">
+      <img src="circle-forward-logo.webp" alt="Circle Forward">
+      Implementation Guide — 2026
+    </div>
+    <h1>The Agent-Era<br>Skills <em>Playbook</em></h1>
+    <p class="hero-subtitle">5 skills that define the new builder — and how to implement them today.</p>
+  </div>
+  <div class="hero-scroll-indicator">
+    <span>Scroll</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- IMAGE: Workspace / Strategy -->
+<div class="image-interlude">
+  <img src="https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=1600&q=75&auto=format&fit=crop" alt="Modern workspace" loading="eager">
+  <div class="image-interlude-overlay"></div>
+  <div class="image-interlude-caption">
+    <span>The new builder's workspace</span>
+    <span>Circle Forward</span>
+  </div>
+</div>
+
+<!-- CIRCLE FORWARD ATTRIBUTION -->
+<div class="cf-banner">
+  <div class="cf-banner-inner">
+    <img src="circle-forward-logo.webp" alt="Circle Forward">
+    <p>This is how <strong>Circle Forward</strong> approaches every project. We believe the most valuable skill in the agent era isn't writing code — it's knowing what to build and why. This playbook is our framework.</p>
+  </div>
+</div>
+
+<!-- MANIFESTO -->
+<section class="manifesto">
+  <div class="manifesto-inner">
+    <div class="section-number reveal">The Shift</div>
+    <h2 class="reveal delay-1">The bottleneck moved<br>permanently <em>upstream.</em></h2>
+    <p class="manifesto-text reveal delay-2">
+      For twenty years, implementation was the bottleneck. Writing code was hard. It required years of practice, deep syntax knowledge, and the ability to translate fuzzy requirements into precise, working systems.
+    </p>
+    <p class="manifesto-text reveal delay-3">
+      <strong>That changed — not gradually, but abruptly.</strong> Agents now write code faster than humans and with fewer bugs. The bottleneck shifted permanently upstream, into the territory that was always there but buried under layers of implementation work.
+    </p>
+
+    <div class="shift-grid reveal delay-4">
+      <div class="shift-col obsolete">
+        <h3>What Got Commoditized</h3>
+        <div class="shift-item"><span class="shift-marker">—</span> Writing code from scratch</div>
+        <div class="shift-item"><span class="shift-marker">—</span> Boilerplate & scaffolding</div>
+        <div class="shift-item"><span class="shift-marker">—</span> Memorizing syntax and APIs</div>
+        <div class="shift-item"><span class="shift-marker">—</span> Translating specs to code</div>
+      </div>
+      <div class="shift-col priceless">
+        <h3>What's Now Priceless</h3>
+        <div class="shift-item"><span class="shift-marker">&#9654;</span> Problem shaping & decomposition</div>
+        <div class="shift-item"><span class="shift-marker">&#9654;</span> Context curation & documentation</div>
+        <div class="shift-item"><span class="shift-marker">&#9654;</span> Taste & product judgment</div>
+        <div class="shift-item"><span class="shift-marker">&#9654;</span> Agent orchestration</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS STRIP -->
+<div class="skills-strip">
+  <div class="skills-strip-inner">
+    <div class="strip-item">
+      <div class="strip-num">01</div>
+      <div class="strip-name">Problem Shaping</div>
+      <div class="strip-desc">Turning ambiguity into action</div>
+    </div>
+    <div class="strip-item">
+      <div class="strip-num">02</div>
+      <div class="strip-name">Context Curation</div>
+      <div class="strip-desc">Memory for your agents</div>
+    </div>
+    <div class="strip-item">
+      <div class="strip-num">03</div>
+      <div class="strip-name">Taste</div>
+      <div class="strip-desc">Knowing what's worth shipping</div>
+    </div>
+    <div class="strip-item">
+      <div class="strip-num">04</div>
+      <div class="strip-name">Orchestration</div>
+      <div class="strip-desc">Directing agents at scale</div>
+    </div>
+    <div class="strip-item">
+      <div class="strip-num">05</div>
+      <div class="strip-name">Judgment</div>
+      <div class="strip-desc">Knowing when not to automate</div>
+    </div>
+  </div>
+</div>
+
+<!-- IMAGE: Focused work split -->
+<div class="image-split">
+  <div class="image-split-cell">
+    <img src="https://images.unsplash.com/photo-1531538606174-0f90ff5dce83?w=800&q=75&auto=format&fit=crop" alt="Focused strategy work" loading="lazy">
+    <span class="image-split-label">Decompose</span>
+  </div>
+  <div class="image-split-cell">
+    <img src="https://images.unsplash.com/photo-1517245386807-bb43f82c33c4?w=800&q=75&auto=format&fit=crop" alt="Collaborative planning" loading="lazy">
+    <span class="image-split-label">Execute</span>
+  </div>
+</div>
+
+<!-- SKILL 1: Problem Shaping -->
+<section class="skill-section" id="skill-1">
+  <div class="skill-inner">
+    <div class="skill-meta reveal-left">
+      <div class="skill-number">01</div>
+      <h3 class="skill-title">Problem Shaping</h3>
+      <p class="skill-tagline">Turning ambiguity into something an agent can act on</p>
+      <div class="skill-image">
+        <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=600&q=70&auto=format&fit=crop" alt="Strategic planning" loading="lazy">
+      </div>
+    </div>
+    <div class="skill-body">
+      <p class="reveal">This is the skill that separates people who dabble with AI from people who build real products with it. When the gap between a well-shaped problem and a shipped product collapses to hours, <strong>the quality of the problem shaping becomes the entire ballgame.</strong></p>
+
+      <div class="comparison-table reveal">
+        <div class="comparison-row comparison-header">
+          <div class="comparison-cell">Wish Prompt</div>
+          <div class="comparison-cell">Shaped Problem</div>
+        </div>
+        <div class="comparison-row">
+          <div class="comparison-cell">"Build me a dashboard."</div>
+          <div class="comparison-cell">Show monthly revenue, churn rate, and active users for the last 90 days.</div>
+        </div>
+        <div class="comparison-row">
+          <div class="comparison-cell">"Make it show our data."</div>
+          <div class="comparison-cell">Data from Supabase: revenue table (sum by month), users table (active = last_login &lt; 30d).</div>
+        </div>
+        <div class="comparison-row">
+          <div class="comparison-cell">"Add some charts."</div>
+          <div class="comparison-cell">Line chart for revenue trend, donut for plan distribution. Recharts. Tailwind. Dark mode.</div>
+        </div>
+      </div>
+
+      <p class="reveal">The Decomposition Protocol — before you write a single prompt to an agent:</p>
+
+      <ol class="protocol-list">
+        <li>State the end goal in one sentence. What does "done" look like?</li>
+        <li>Identify all data inputs. What does the agent need to read or receive?</li>
+        <li>Identify all outputs. What files, records, or states should exist when done?</li>
+        <li>List constraints: tech stack, tone, performance limits, edge cases.</li>
+        <li>Define success criteria. How will you verify the output is correct?</li>
+        <li>Break into sub-tasks. Each independently testable.</li>
+        <li>Sequence them. Flag where parallel execution is possible.</li>
+        <li>Identify the most ambiguous part. Clarify it before prompting.</li>
+      </ol>
+
+      <div class="callout reveal">
+        <p>Every hour spent shaping the problem saves ten hours of agent back-and-forth. The best prompt is the one that leaves nothing ambiguous.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SKILL 2: Context Curation -->
+<section class="skill-section" id="skill-2">
+  <div class="skill-inner">
+    <div class="skill-meta reveal-left">
+      <div class="skill-number">02</div>
+      <h3 class="skill-title">Context Curation</h3>
+      <p class="skill-tagline">The quality of output is directly proportional to the context you feed in</p>
+      <div class="skill-image">
+        <img src="https://images.unsplash.com/photo-1456324504439-367cee3b3c32?w=600&q=70&auto=format&fit=crop" alt="Documentation and context" loading="lazy">
+      </div>
+    </div>
+    <div class="skill-body">
+      <p class="reveal"><strong>Same model, same task</strong> — bad context gets you a generic chatbot, good context gets you something that feels like it was trained on your product for months. The best builders spend more time writing context docs than writing code.</p>
+
+      <div class="comparison-table reveal">
+        <div class="comparison-row comparison-header">
+          <div class="comparison-cell">Bad Context</div>
+          <div class="comparison-cell">Good Context</div>
+        </div>
+        <div class="comparison-row">
+          <div class="comparison-cell">"Build me a customer support agent."</div>
+          <div class="comparison-cell">Target user: SaaS customers who've already tried the help docs. They're frustrated, considering canceling.</div>
+        </div>
+        <div class="comparison-row">
+          <div class="comparison-cell">"Make it helpful."</div>
+          <div class="comparison-cell">Tone: empathetic but efficient. Don't over-apologize. Here are 3 tickets that got 5-star ratings.</div>
+        </div>
+        <div class="comparison-row">
+          <div class="comparison-cell">"Good tone."</div>
+          <div class="comparison-cell">Success: resolution without escalation in under 4 messages.</div>
+        </div>
+      </div>
+
+      <p class="reveal">The best builders maintain context files that load automatically into every agent session. Your agent starts every conversation already understanding your world. <strong>First output is 90% there instead of 50%.</strong></p>
+
+      <div class="callout reveal">
+        <p>Context docs aren't documentation for humans. They're memory for agents. Every hour you spend writing them is returned tenfold in better first-pass output.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMAGE: Architectural / Detail work -->
+<div class="image-interlude">
+  <img src="https://images.unsplash.com/photo-1497366216548-37526070297c?w=1600&q=75&auto=format&fit=crop" alt="Modern architecture detail" loading="lazy">
+  <div class="image-interlude-overlay"></div>
+  <div class="image-interlude-caption">
+    <span>Precision in every detail</span>
+    <span>The Circle Forward method</span>
+  </div>
+</div>
+
+<!-- SKILL 3: Taste -->
+<section class="skill-section" id="skill-3">
+  <div class="skill-inner">
+    <div class="skill-meta reveal-left">
+      <div class="skill-number">03</div>
+      <h3 class="skill-title">Taste</h3>
+      <p class="skill-tagline">Knowing what to build before it exists — and what's worth shipping</p>
+      <div class="skill-image">
+        <img src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=600&q=70&auto=format&fit=crop" alt="Design and taste" loading="lazy">
+      </div>
+    </div>
+    <div class="skill-body">
+      <p class="reveal">Taste means knowing what to build before it exists. Knowing what "good" looks like when you're staring at ten options and nine of them are wrong. <strong>An agent can build anything you describe. It cannot tell you what's worth describing.</strong></p>
+
+      <p class="reveal">A developer asked an agent to build an AI negotiation battle simulator. First version ran perfectly. Clean code. No errors. Technically complete. <strong>Rejected in thirty seconds.</strong> The agent optimized for correctness. The developer optimized for something people would actually use.</p>
+
+      <ol class="protocol-list">
+        <li>After every agent output, write one sentence: "What I'd change and why."</li>
+        <li>Review your last 5 completed projects. What did clients love? What did they change?</li>
+        <li>When an agent produces 3 versions, write down why the other two fell short.</li>
+        <li>For UI work: show output to a non-technical person for 10 seconds. What do they immediately understand?</li>
+        <li>Maintain a "Good Examples" file. Real outputs that landed well.</li>
+        <li>Ask: "Would someone screenshot this?" If yes, you've got taste.</li>
+      </ol>
+
+      <div class="callout reveal">
+        <p>When agents produce output quickly and in bulk, the person who can spot which version actually lands is the most valuable person in the room.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BIG QUOTE -->
+<section class="big-quote">
+  <blockquote class="reveal">
+    The best developers in 2026 are more like<br>film directors than programmers.
+  </blockquote>
+  <div class="quote-dash reveal delay-2"></div>
+</section>
+
+<!-- IMAGE: Direction / Leadership -->
+<div class="image-split">
+  <div class="image-split-cell">
+    <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=75&auto=format&fit=crop" alt="Team collaboration" loading="lazy">
+    <span class="image-split-label">Orchestrate</span>
+  </div>
+  <div class="image-split-cell">
+    <img src="https://images.unsplash.com/photo-1553877522-43269d4ea984?w=800&q=75&auto=format&fit=crop" alt="Strategic direction" loading="lazy">
+    <span class="image-split-label">Direct</span>
+  </div>
+</div>
+
+<!-- SKILL 4: Orchestration -->
+<section class="skill-section" id="skill-4">
+  <div class="skill-inner">
+    <div class="skill-meta reveal-left">
+      <div class="skill-number">04</div>
+      <h3 class="skill-title">Orchestration</h3>
+      <p class="skill-tagline">Knowing when to use one agent vs. many — and how to structure them</p>
+      <div class="skill-image">
+        <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=600&q=70&auto=format&fit=crop" alt="Team orchestration" loading="lazy">
+      </div>
+    </div>
+    <div class="skill-body">
+      <p class="reveal">Orchestration is knowing when to use one agent versus many, when to run parallel versus sequential, and — critically — <strong>when to step in and debug manually versus letting the agent work through it.</strong></p>
+
+      <div class="patterns-grid">
+        <div class="pattern-card">
+          <div class="pattern-number">PATTERN 01</div>
+          <h4>Sequential Pipeline</h4>
+          <p>Agent A finishes, passes output to Agent B. Simple. Predictable. Use when each step depends on the previous one.</p>
+        </div>
+        <div class="pattern-card">
+          <div class="pattern-number">PATTERN 02</div>
+          <h4>Coordinator + Specialists</h4>
+          <p>One lead agent delegates to specialists and synthesizes. Use when you need quality control across sub-tasks.</p>
+        </div>
+        <div class="pattern-card">
+          <div class="pattern-number">PATTERN 03</div>
+          <h4>Parallel + Merge</h4>
+          <p>Multiple agents run simultaneously on independent tasks, then a final agent merges. What took an afternoon takes minutes.</p>
+        </div>
+      </div>
+
+      <div class="callout reveal">
+        <p>Most people default to sequential because it feels safe. But knowing when to parallelize is the difference between a workflow that takes five minutes and one that takes an hour.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMAGE: Contemplation / Judgment -->
+<div class="image-interlude">
+  <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1600&q=75&auto=format&fit=crop" alt="Thoughtful decision making" loading="lazy">
+  <div class="image-interlude-overlay"></div>
+  <div class="image-interlude-caption">
+    <span>The hardest skill is restraint</span>
+    <span>Circle Forward</span>
+  </div>
+</div>
+
+<!-- SKILL 5: Judgment -->
+<section class="skill-section" id="skill-5">
+  <div class="skill-inner">
+    <div class="skill-meta reveal-left">
+      <div class="skill-number">05</div>
+      <h3 class="skill-title">Judgment</h3>
+      <p class="skill-tagline">Knowing when NOT to use agents — the skill that makes the others work</p>
+      <div class="skill-image">
+        <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=600&q=70&auto=format&fit=crop" alt="Focused judgment" loading="lazy">
+      </div>
+    </div>
+    <div class="skill-body">
+      <p class="reveal">This sounds contradictory in a guide about agent-era skills. But <strong>the trap is real.</strong> When an agent can build anything you describe, you start describing everything to the agent. The overhead sometimes exceeds the value of the task itself.</p>
+
+      <div class="judgment-grid reveal">
+        <div class="judgment-cell">
+          <h4>Full Agent</h4>
+          <ul>
+            <li>Ambiguous, multi-step problems</li>
+            <li>Exploring solution space</li>
+            <li>Output needs quality control</li>
+            <li>Many edge cases</li>
+          </ul>
+        </div>
+        <div class="judgment-cell">
+          <h4>Fast Model</h4>
+          <ul>
+            <li>Simple, well-defined tasks</li>
+            <li>You already know the answer</li>
+            <li>Reformat / transform data</li>
+            <li>Copy changes across files</li>
+          </ul>
+        </div>
+        <div class="judgment-cell">
+          <h4>Your Own Hands</h4>
+          <ul>
+            <li>Faster than explaining it</li>
+            <li>Bug you already understand</li>
+            <li>Simple config change</li>
+            <li>Context loading costs more</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout reveal">
+        <p>The people who are most effective aren't the ones who use agents for everything. They're the ones who reach for the right tool at the right level.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / PURCHASE -->
+<section class="cta-section" id="purchase">
+  <div class="cta-bg-text">PLAYBOOK</div>
+  <div class="cta-inner">
+    <div class="cta-label reveal">Get the Playbook</div>
+    <h2 class="reveal delay-1">Stop building with<br>the old <em>skillset.</em></h2>
+    <p class="cta-description reveal delay-2">The definitive implementation guide for builders who want to ship faster, think clearer, and master the agent era.</p>
+
+    <div class="purchase-card reveal delay-3">
+      <div class="purchase-includes">What's included</div>
+      <ul class="purchase-items">
+        <li>The complete Agent-Era Skills Playbook</li>
+        <li>The Decomposition Protocol framework</li>
+        <li>Context Curation templates & examples</li>
+        <li>Orchestration pattern library</li>
+        <li>Judgment calibration exercises</li>
+        <li>Taste development protocol</li>
+      </ul>
+      <div class="purchase-price">
+        <span class="price-amount">$49</span>
+        <span class="price-note">One-time purchase</span>
+      </div>
+      <a href="#" class="purchase-btn">Get Instant Access</a>
+      <p class="purchase-guarantee">30-day money-back guarantee. No questions asked.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <img src="circle-forward-logo.webp" alt="Circle Forward" class="footer-logo">
+  <p>&copy; 2026 Circle Forward</p>
+</footer>
+
+<script>
+// ========================================
+// THREE.JS — Abstract Geometric Formation
+// ========================================
+(function() {
+  const canvas = document.getElementById('three-canvas');
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    alpha: true,
+    antialias: true
+  });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.position.set(0, 0, 6);
+
+  const darkMat = new THREE.MeshStandardMaterial({
+    color: 0x1a1a18, roughness: 0.85, metalness: 0.1, side: THREE.DoubleSide
+  });
+  const accentMat = new THREE.MeshStandardMaterial({
+    color: 0xc4401a, roughness: 0.6, metalness: 0.2, side: THREE.DoubleSide
+  });
+  const lightMat = new THREE.MeshStandardMaterial({
+    color: 0xf0ece4, roughness: 0.9, metalness: 0.05, side: THREE.DoubleSide,
+    transparent: true, opacity: 0.15
+  });
+
+  const group = new THREE.Group();
+
+  const g1 = new THREE.PlaneGeometry(1.8, 1.8);
+  const m1 = new THREE.Mesh(g1, darkMat);
+  m1.position.set(-1.2, 0.8, 0);
+  m1.rotation.set(0.3, 0.5, -0.15);
+  group.add(m1);
+
+  const g2 = new THREE.BoxGeometry(1.4, 0.03, 1.4);
+  const m2 = new THREE.Mesh(g2, accentMat);
+  m2.position.set(0.8, 0.3, 0.5);
+  m2.rotation.set(-0.2, 0.8, 0.1);
+  group.add(m2);
+
+  const g3 = new THREE.TorusGeometry(0.6, 0.04, 16, 48);
+  const m3 = new THREE.Mesh(g3, darkMat);
+  m3.position.set(-0.4, -0.6, 0.8);
+  m3.rotation.set(1.2, 0.3, 0);
+  group.add(m3);
+
+  const g4 = new THREE.CylinderGeometry(0.02, 0.02, 2.8, 8);
+  const m4 = new THREE.Mesh(g4, accentMat);
+  m4.position.set(1.2, -0.4, -0.3);
+  m4.rotation.set(0, 0, 0.7);
+  group.add(m4);
+
+  const g5 = new THREE.PlaneGeometry(3, 3);
+  const m5 = new THREE.Mesh(g5, lightMat);
+  m5.position.set(0, 0, -0.8);
+  m5.rotation.set(0.1, -0.2, 0.05);
+  group.add(m5);
+
+  const g6 = new THREE.BoxGeometry(0.5, 0.5, 0.5);
+  const wireframe = new THREE.EdgesGeometry(g6);
+  const wireMat = new THREE.LineBasicMaterial({ color: 0xc4401a, transparent: true, opacity: 0.25 });
+  const wireBox = new THREE.LineSegments(wireframe, wireMat);
+  wireBox.position.set(-0.8, -1.2, 0.3);
+  wireBox.rotation.set(0.5, 0.5, 0);
+  group.add(wireBox);
+
+  const g7 = new THREE.OctahedronGeometry(0.15);
+  const wire7 = new THREE.EdgesGeometry(g7);
+  const wireOct = new THREE.LineSegments(wire7, wireMat.clone());
+  wireOct.material.opacity = 0.4;
+  wireOct.position.set(1.6, 1.0, 0.2);
+  group.add(wireOct);
+
+  scene.add(group);
+
+  const ambient = new THREE.AmbientLight(0xf0ece4, 0.3);
+  scene.add(ambient);
+  const key = new THREE.DirectionalLight(0xf0ece4, 0.8);
+  key.position.set(3, 4, 5);
+  scene.add(key);
+  const rim = new THREE.DirectionalLight(0xc4401a, 0.3);
+  rim.position.set(-3, -2, -3);
+  scene.add(rim);
+
+  let scrollProgress = 0;
+  let targetScroll = 0;
+  const heroHeight = window.innerHeight;
+
+  window.addEventListener('scroll', () => {
+    targetScroll = window.scrollY / heroHeight;
+  }, { passive: true });
+
+  function animate() {
+    requestAnimationFrame(animate);
+    scrollProgress += (targetScroll - scrollProgress) * 0.05;
+
+    group.rotation.y = scrollProgress * 0.6 + Math.sin(Date.now() * 0.0003) * 0.08;
+    group.rotation.x = scrollProgress * 0.15 + Math.cos(Date.now() * 0.0004) * 0.04;
+
+    m1.rotation.z = -0.15 + Math.sin(Date.now() * 0.0005) * 0.05;
+    m2.rotation.y = 0.8 + scrollProgress * 0.3;
+    m3.rotation.x = 1.2 + Math.sin(Date.now() * 0.0006) * 0.1;
+    m4.rotation.z = 0.7 + scrollProgress * 0.4;
+    wireBox.rotation.x = 0.5 + Date.now() * 0.0002;
+    wireBox.rotation.y = 0.5 + Date.now() * 0.00015;
+    wireOct.rotation.y = Date.now() * 0.0003;
+
+    camera.position.x = Math.sin(Date.now() * 0.0002) * 0.15;
+    camera.position.y = Math.cos(Date.now() * 0.00025) * 0.1;
+    camera.lookAt(0, 0, 0);
+
+    const opacity = Math.max(0, 1 - scrollProgress * 0.8);
+    canvas.style.opacity = opacity;
+
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+})();
+
+// ========================================
+// LOADING SCREEN
+// ========================================
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.getElementById('loader').classList.add('hidden');
+    animateHero();
+  }, 2800);
+});
+
+function animateHero() {
+  const label = document.querySelector('.hero-label');
+  const h1 = document.querySelector('.hero h1');
+  const subtitle = document.querySelector('.hero-subtitle');
+  const scrollInd = document.querySelector('.hero-scroll-indicator');
+
+  setTimeout(() => { label.style.cssText = 'opacity:1; transform:translateY(0); transition: all 0.8s cubic-bezier(0.16,1,0.3,1)'; }, 200);
+  setTimeout(() => { h1.style.cssText = 'opacity:1; transform:translateY(0); transition: all 1s cubic-bezier(0.16,1,0.3,1)'; }, 500);
+  setTimeout(() => { subtitle.style.cssText = 'opacity:1; transform:translateY(0); transition: all 0.8s cubic-bezier(0.16,1,0.3,1)'; }, 900);
+  setTimeout(() => { scrollInd.style.cssText = 'opacity:1; transition: opacity 1s'; }, 1400);
+}
+
+// ========================================
+// SCROLL REVEAL
+// ========================================
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) entry.target.classList.add('visible');
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+
+document.querySelectorAll('.reveal, .reveal-left, .reveal-right').forEach(el => {
+  revealObserver.observe(el);
+});
+
+// Shift items staggered reveal
+const shiftObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.shift-item').forEach((item, i) => {
+        setTimeout(() => {
+          item.style.cssText = 'opacity:1; transform:translateX(0); transition: all 0.6s cubic-bezier(0.16,1,0.3,1)';
+        }, i * 100);
+      });
+    }
+  });
+}, { threshold: 0.2 });
+document.querySelectorAll('.shift-grid').forEach(el => shiftObserver.observe(el));
+
+// Protocol list staggered reveal
+const protocolObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('li').forEach((item, i) => {
+        setTimeout(() => {
+          item.style.cssText = 'opacity:1; transform:translateY(0); transition: all 0.5s cubic-bezier(0.16,1,0.3,1)';
+        }, i * 80);
+      });
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.protocol-list').forEach(el => protocolObserver.observe(el));
+
+// Skills strip staggered reveal
+const stripObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.strip-item').forEach((item, i) => {
+        setTimeout(() => {
+          item.style.cssText = 'opacity:1; transform:translateY(0); transition: all 0.6s cubic-bezier(0.16,1,0.3,1)';
+        }, i * 120);
+      });
+    }
+  });
+}, { threshold: 0.2 });
+document.querySelectorAll('.skills-strip-inner').forEach(el => stripObserver.observe(el));
+
+// Pattern cards staggered reveal
+const patternObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.querySelectorAll('.pattern-card').forEach((item, i) => {
+        setTimeout(() => {
+          item.style.cssText = 'opacity:1; transform:translateY(0); transition: all 0.7s cubic-bezier(0.16,1,0.3,1)';
+        }, i * 150);
+      });
+    }
+  });
+}, { threshold: 0.15 });
+document.querySelectorAll('.patterns-grid').forEach(el => patternObserver.observe(el));
+
+// ========================================
+// IMAGE INTERLUDE — Ken Burns on scroll
+// ========================================
+const imageObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('active');
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.image-interlude, .image-split-cell').forEach(el => {
+  imageObserver.observe(el);
+});
+
+// ========================================
+// NAV HIDE ON SCROLL DOWN
+// ========================================
+let lastScrollY = 0;
+const nav = document.querySelector('nav');
+window.addEventListener('scroll', () => {
+  const current = window.scrollY;
+  if (current > lastScrollY && current > 100) {
+    nav.style.opacity = '0';
+    nav.style.pointerEvents = 'none';
+  } else {
+    nav.style.opacity = '1';
+    nav.style.pointerEvents = 'auto';
+  }
+  lastScrollY = current;
+}, { passive: true });
+
+// ========================================
+// PURCHASE BUTTON — SMOOTH SCROLL
+// ========================================
+document.querySelectorAll('a[href="#purchase"]').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    document.getElementById('purchase').scrollIntoView({ behavior: 'smooth' });
+  });
+});
+
+// ========================================
+// INTERACTIVITY — CLICK & HOVER HANDLERS
+// ========================================
+
+// --- Helper: add ripple on click ---
+function spawnRipple(e, container) {
+  const rect = container.getBoundingClientRect();
+  const ripple = document.createElement('div');
+  ripple.className = 'click-ripple';
+  const size = Math.max(rect.width, rect.height) * 0.5;
+  ripple.style.width = ripple.style.height = size + 'px';
+  ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+  ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+  container.style.position = container.style.position || 'relative';
+  container.style.overflow = 'hidden';
+  container.appendChild(ripple);
+  ripple.addEventListener('animationend', () => ripple.remove());
+}
+
+// --- Comparison table rows: click to highlight the "new way" ---
+document.querySelectorAll('.comparison-row:not(.comparison-header)').forEach(row => {
+  row.addEventListener('click', (e) => {
+    spawnRipple(e, row);
+    row.classList.toggle('row-active');
+  });
+});
+
+// --- Shift items: click obsolete to strike-through, click priceless to highlight ---
+document.querySelectorAll('.shift-col.obsolete .shift-item').forEach(item => {
+  item.addEventListener('click', (e) => {
+    spawnRipple(e, item);
+    item.classList.toggle('item-struck');
+  });
+});
+document.querySelectorAll('.shift-col.priceless .shift-item').forEach(item => {
+  item.addEventListener('click', (e) => {
+    spawnRipple(e, item);
+    item.classList.toggle('item-highlighted');
+  });
+});
+
+// --- Protocol list: click steps to check them off ---
+document.querySelectorAll('.protocol-list li').forEach(item => {
+  item.addEventListener('click', (e) => {
+    spawnRipple(e, item);
+    item.classList.toggle('step-done');
+  });
+});
+
+// --- Pattern cards: click to select (single-select per grid) ---
+document.querySelectorAll('.pattern-card').forEach(card => {
+  card.addEventListener('click', (e) => {
+    spawnRipple(e, card);
+    const grid = card.closest('.patterns-grid');
+    const wasSelected = card.classList.contains('pattern-selected');
+    grid.querySelectorAll('.pattern-card').forEach(c => c.classList.remove('pattern-selected'));
+    if (!wasSelected) card.classList.add('pattern-selected');
+  });
+});
+
+// --- Judgment cells: click to highlight (single-select per grid) ---
+document.querySelectorAll('.judgment-cell').forEach(cell => {
+  cell.addEventListener('click', (e) => {
+    spawnRipple(e, cell);
+    const grid = cell.closest('.judgment-grid');
+    const wasActive = cell.classList.contains('judgment-active');
+    grid.querySelectorAll('.judgment-cell').forEach(c => c.classList.remove('judgment-active'));
+    if (!wasActive) cell.classList.add('judgment-active');
+  });
+});
+
+// --- Skills strip: click to scroll to corresponding skill section ---
+document.querySelectorAll('.strip-item').forEach((item, i) => {
+  item.addEventListener('click', () => {
+    const target = document.getElementById('skill-' + (i + 1));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+
+</body>
+</html>
